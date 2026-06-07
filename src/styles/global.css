@@ -26,6 +26,23 @@ html {
   }
 }
 
+/* user-controlled animation toggle: data-motion='reduced' disables all motion site-wide */
+html[data-motion='reduced'] {
+  scroll-behavior: auto;
+}
+
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+[data-motion='reduced'] .reveal {
+  opacity: 1;
+  transform: none;
+}
+
 body {
   font-family: var(--sans);
   background: var(--bg);

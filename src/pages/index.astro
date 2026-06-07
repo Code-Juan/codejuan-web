@@ -1,6 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 
+//terminal lines render as block spans so they can stagger in one by one
+const termLines = [
+  '<span class="t-prompt">$</span> create site --client your-business',
+  '<span class="t-ok">&#10003;</span> responsive layout',
+  '<span class="t-ok">&#10003;</span> contact form wired',
+  '<span class="t-ok">&#10003;</span> seo + speed optimized',
+  '<span class="t-ok">&#10003;</span> ssl + hosting configured',
+  '<span class="t-prompt">$</span> deploy',
+  '<span class="t-deploy">live in weeks, not months</span><span class="cursor"></span>',
+];
+
 const checks = {
   basic: ['Up to 3 pages', 'Mobile responsive', 'Contact form', 'SEO & speed optimized', '3 months Essential Maintenance'],
   starter: ['Up to 5 pages', 'Content structuring & polish', 'Google Reviews widget', 'Click-to-call / WhatsApp', '3 months Growth Maintenance'],
@@ -68,14 +79,9 @@ const checks = {
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
             <span class="terminal-title">codejuan - deploy</span>
           </div>
-          <pre class="terminal-body"><code><span class="t-prompt">$</span> create site --client your-business
-<span class="t-ok">&#10003;</span> responsive layout
-<span class="t-ok">&#10003;</span> contact form wired
-<span class="t-ok">&#10003;</span> seo + speed optimized
-<span class="t-ok">&#10003;</span> ssl + hosting configured
-<span class="t-prompt">$</span> deploy
-<span class="t-deploy">live in weeks, not months &#9608;</span></code></pre>
+          <pre class="terminal-body"><code>{termLines.map((l) => <span class="t-line" set:html={l} />)}</code></pre>
         </div>
+        <img class="mascot" src="/images/mascot.png" alt="" width="613" height="560" loading="eager" />
       </div>
     </div>
   </section>
@@ -208,11 +214,42 @@ const checks = {
 <style>
   /* hero */
   .hero {
-    padding: 5.5rem 0 5rem;
+    padding: 5.5rem 0 6.5rem;
     border-bottom: 1px solid var(--border);
     background:
       radial-gradient(ellipse 60% 50% at 70% 20%, var(--accent-soft), transparent),
       var(--bg);
+    overflow: hidden;
+  }
+
+  /* one-shot entrance stagger, only when animations are on */
+  :global([data-motion='full']) .hero-content > * {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: rise 0.55s ease-out forwards;
+  }
+
+  :global([data-motion='full']) .hero-content > *:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  :global([data-motion='full']) .hero-content > *:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  :global([data-motion='full']) .hero-content > *:nth-child(4) {
+    animation-delay: 0.26s;
+  }
+
+  :global([data-motion='full']) .hero-content > *:nth-child(5) {
+    animation-delay: 0.36s;
+  }
+
+  @keyframes rise {
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .hero-grid {
@@ -317,6 +354,32 @@ const checks = {
     overflow-x: auto;
   }
 
+  .t-line {
+    display: block;
+  }
+
+  /* terminal lines land one by one, then the cursor blinks */
+  :global([data-motion='full']) .t-line {
+    opacity: 0;
+    transform: translateY(4px);
+    animation: t-line-in 0.28s ease-out forwards;
+  }
+
+  :global([data-motion='full']) .t-line:nth-child(1) { animation-delay: 0.45s; }
+  :global([data-motion='full']) .t-line:nth-child(2) { animation-delay: 0.95s; }
+  :global([data-motion='full']) .t-line:nth-child(3) { animation-delay: 1.25s; }
+  :global([data-motion='full']) .t-line:nth-child(4) { animation-delay: 1.55s; }
+  :global([data-motion='full']) .t-line:nth-child(5) { animation-delay: 1.85s; }
+  :global([data-motion='full']) .t-line:nth-child(6) { animation-delay: 2.3s; }
+  :global([data-motion='full']) .t-line:nth-child(7) { animation-delay: 2.75s; }
+
+  @keyframes t-line-in {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   .t-prompt {
     color: var(--red);
     font-weight: 700;
@@ -328,6 +391,50 @@ const checks = {
 
   .t-deploy {
     color: var(--text);
+  }
+
+  :global(.cursor) {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    background: var(--text);
+    vertical-align: text-bottom;
+    margin-left: 4px;
+  }
+
+  :global([data-motion='full']) :global(.cursor) {
+    animation: blink 1.1s steps(2, start) infinite;
+    animation-delay: 3.1s;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* mascot overlaps the terminal's corner; gentle idle bob when animations are on */
+  .hero-visual {
+    position: relative;
+  }
+
+  .mascot {
+    position: absolute;
+    width: 235px;
+    height: auto;
+    right: -16px;
+    bottom: -52px;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  }
+
+  :global([data-motion='full']) .mascot {
+    animation: bob 5s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    50% {
+      transform: translateY(-7px);
+    }
   }
 
   /* steps */
@@ -558,6 +665,12 @@ const checks = {
     .hero-grid {
       grid-template-columns: 1fr;
       gap: 2.5rem;
+    }
+
+    .mascot {
+      width: 180px;
+      right: 0;
+      bottom: -40px;
     }
 
     .steps-grid {

@@ -64,22 +64,25 @@ const process = [
   <section class="section story">
     <div class="container">
       <h2 class="section-title">Hi, I'm Juan Contreras</h2>
-      <div class="story-body">
-        <p>
-          I'm a software developer who specializes in building websites for small businesses. My background in game
-          development and systems programming gives me a unique perspective - I care deeply about performance, clean
-          code, and building things that actually work.
-        </p>
-        <p>
-          I started CodeJuan Web Services because I saw too many small businesses getting overcharged for mediocre
-          websites, or stuck with template builders that all look the same. Every business is unique, and your website
-          should reflect that.
-        </p>
-        <p>
-          My approach is simple: understand your business, build something fast and beautiful, and make sure it actually
-          brings you customers. No bloated templates, no hidden fees, no confusing contracts. Just clean, professional
-          websites that get results.
-        </p>
+      <div class="story-grid">
+        <div class="story-body">
+          <p>
+            I'm a software developer who specializes in building websites for small businesses. My background in game
+            development and systems programming gives me a unique perspective - I care deeply about performance, clean
+            code, and building things that actually work.
+          </p>
+          <p>
+            I started CodeJuan Web Services because I saw too many small businesses getting overcharged for mediocre
+            websites, or stuck with template builders that all look the same. Every business is unique, and your website
+            should reflect that.
+          </p>
+          <p>
+            My approach is simple: understand your business, build something fast and beautiful, and make sure it
+            actually brings you customers. No bloated templates, no hidden fees, no confusing contracts. Just clean,
+            professional websites that get results.
+          </p>
+        </div>
+        <img class="story-mascot" src="/images/mascot.png" alt="Pixel-art illustration of Juan coding at a laptop" width="613" height="560" loading="lazy" />
       </div>
     </div>
   </section>
@@ -158,8 +161,43 @@ const process = [
   }
 
   /* story */
-  .story-body {
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 3rem;
+    align-items: center;
     margin-top: 1.5rem;
+  }
+
+  .story-mascot {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.35));
+  }
+
+  :global([data-motion='full']) .story-mascot {
+    animation: story-bob 5s ease-in-out infinite;
+  }
+
+  @keyframes story-bob {
+    50% {
+      transform: translateY(-7px);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .story-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .story-mascot {
+      max-width: 240px;
+      margin: 0 auto;
+    }
+  }
+
+  .story-body {
     max-width: 720px;
   }
 

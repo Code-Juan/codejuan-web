@@ -48,7 +48,7 @@ const ogImage = new URL('/og-image.png', Astro.site);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- set theme before paint; dark is the default, continuity with the old key -->
+    <!-- set theme + motion before paint; dark is the default, continuity with the old key -->
     <script is:inline>
       (function () {
         var stored = null;
@@ -58,6 +58,16 @@ const ogImage = new URL('/og-image.png', Astro.site);
         if (stored === 'light') {
           document.documentElement.setAttribute('data-theme', 'light');
         }
+
+        var motion = null;
+        try {
+          motion = localStorage.getItem('motion');
+        } catch (e) {}
+        if (motion !== 'full' && motion !== 'reduced') {
+          motion =
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full';
+        }
+        document.documentElement.setAttribute('data-motion', motion);
       })();
     </script>
 
@@ -90,6 +100,24 @@ const ogImage = new URL('/og-image.png', Astro.site);
           apply(light);
           try {
             localStorage.setItem('services-theme', light ? 'light' : 'dark');
+          } catch (e) {}
+        });
+      }
+
+      //animation toggle: writes data-motion, persists, aria-pressed reflects state
+      const motionToggle = document.getElementById('motion-toggle');
+      if (motionToggle) {
+        const applyMotion = (on: boolean) => {
+          document.documentElement.setAttribute('data-motion', on ? 'full' : 'reduced');
+          motionToggle.setAttribute('aria-pressed', String(on));
+          motionToggle.setAttribute('aria-label', on ? 'Turn off animations' : 'Turn on animations');
+        };
+        applyMotion(document.documentElement.getAttribute('data-motion') !== 'reduced');
+        motionToggle.addEventListener('click', () => {
+          const on = document.documentElement.getAttribute('data-motion') === 'reduced';
+          applyMotion(on);
+          try {
+            localStorage.setItem('motion', on ? 'full' : 'reduced');
           } catch (e) {}
         });
       }
