@@ -162,6 +162,34 @@ a {
   left: 0;
 }
 
+/* mascot companion: fixed sprite driven by JS, only visible when animations are on */
+.mascot-companion {
+  position: fixed;
+  bottom: 4px;
+  left: 0;
+  z-index: 90;
+  width: 80px;
+  height: 120px;
+  background-image: url('/images/mascot-sprites.png');
+  background-repeat: no-repeat;
+  background-size: 880px 120px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transform-origin: bottom center;
+  display: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+[data-motion='full'] .mascot-companion {
+  display: block;
+}
+
+@media print {
+  .mascot-companion {
+    display: none !important;
+  }
+}
+
 /* reveal on scroll - gated by reduced motion via the media query above */
 .reveal {
   opacity: 0;

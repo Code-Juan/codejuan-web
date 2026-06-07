@@ -12,9 +12,11 @@ interface Props {
   current?: string;
   ogTitle?: string;
   ogDescription?: string;
+  //mascot companion behavior for this page: walk | run | stroll | climb | jumpy | watch | off
+  mascot?: string;
 }
 
-const { title, description, current = '', ogTitle, ogDescription } = Astro.props;
+const { title, description, current = '', ogTitle, ogDescription, mascot = 'walk' } = Astro.props;
 const canonical = new URL(Astro.url.pathname === '/' ? '/' : Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og-image.png', Astro.site);
 ---
@@ -73,8 +75,9 @@ const ogImage = new URL('/og-image.png', Astro.site);
 
     <slot name="head" />
   </head>
-  <body>
+  <body data-mascot={mascot}>
     <a class="skip-link" href="#main">Skip to content</a>
+    <div id="mascot-companion" class="mascot-companion" aria-hidden="true"></div>
     <Nav current={current} />
     <main id="main">
       <slot />
@@ -151,6 +154,173 @@ const ogImage = new URL('/og-image.png', Astro.site);
       } else {
         revealed.forEach((el) => el.classList.add('visible'));
       }
+    </script>
+
+    <script>
+      //mascot companion: a small sprite that reacts to scrolling.
+      //behavior comes from body[data-mascot]; hidden entirely when animations are off.
+      (() => {
+        const el = document.getElementById('mascot-companion');
+        if (!el) return;
+        const mode = document.body.dataset.mascot || 'walk';
+        if (mode === 'off') return;
+
+        const FW = 80;
+        const FH = 120;
+        const ANIMS: Record<string, number[]> = {
+          idle: [0, 0, 0, 0, 0, 0, 0, 1],
+          walk: [2, 3, 4, 5],
+          run: [6, 7],
+          jump: [8],
+          climb: [9, 10],
+        };
+
+        const scale = () => (innerWidth < 700 ? 0.42 : 0.55);
+        const reducedNow = () => document.documentElement.getAttribute('data-motion') === 'reduced';
+
+        let x = innerWidth * 0.78;
+        let facing = -1;
+        let patrol = 1; //flips when he bounces off a screen edge
+        let acc = 0; //distance accumulator that drives frame stepping
+        let lastY = scrollY;
+        let lastMoveAt = 0;
+        let jumpUntil = 0;
+        let nextAutoHop = performance.now() + 9000;
+        let entranceUntil = 0;
+        let frame = -1;
+
+        const setFrame = (i: number) => {
+          if (i === frame) return;
+          frame = i;
+          el.style.backgroundPosition = `-${i * FW}px 0px`;
+        };
+
+        const groundTransform = (hop: number) => {
+          const s = scale();
+          el.style.transform = `translateY(${-hop}px) scale(${facing * s}, ${s})`;
+        };
+
+        if (mode === 'climb') {
+          el.style.left = 'auto';
+          el.style.right = '2px';
+          el.style.bottom = 'auto';
+        } else if (mode === 'watch') {
+          x = innerWidth - 96;
+        } else if ((location.pathname === '/' || location.pathname === '/index.html') && mode === 'walk') {
+          //entrance: walks in from the right edge after the terminal finishes typing
+          x = innerWidth + 50;
+          entranceUntil = performance.now() + 5200;
+        }
+
+        const jump = () => {
+          if (reducedNow()) return;
+          jumpUntil = performance.now() + 520;
+        };
+
+        //faq accordions (and any details element) make him jump
+        if (mode === 'jumpy') {
+          document.addEventListener(
+            'toggle',
+            (e) => {
+              if (e.target instanceof HTMLDetailsElement && e.target.open) jump();
+            },
+            true
+          );
+        }
+
+        const tick = (t: number) => {
+          requestAnimationFrame(tick);
+          if (reducedNow()) {
+            lastY = scrollY;
+            return;
+          }
+
+          const dy = scrollY - lastY;
+          lastY = scrollY;
+
+          //climb mode: position tracks scroll progress along the right edge
+          if (mode === 'climb') {
+            const s = scale();
+            const range = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+            const y = 8 + (scrollY / range) * (innerHeight - FH * s - 24);
+            el.style.top = `${y}px`;
+            el.style.transform = `scale(${s})`;
+            if (dy !== 0) {
+              acc += Math.abs(dy);
+              lastMoveAt = t;
+            }
+            const climbFrames = ANIMS.climb;
+            setFrame(climbFrames[Math.floor(acc / 26) % climbFrames.length]);
+            return;
+          }
+
+          //jump overlay (faq toggles, occasional hop while watching)
+          if (t < jumpUntil) {
+            const p = 1 - (jumpUntil - t) / 520;
+            const hop = Math.sin(p * Math.PI) * 26;
+            setFrame(ANIMS.jump[0]);
+            groundTransform(hop);
+            return;
+          }
+
+          //entrance walk-in on the homepage
+          if (t < entranceUntil) {
+            const target = innerWidth * 0.82;
+            if (t > entranceUntil - 1600 && x > target) {
+              x = Math.max(target, x - 1.7);
+              facing = -1;
+              acc += 1.7;
+              setFrame(ANIMS.walk[Math.floor(acc / 16) % ANIMS.walk.length]);
+            }
+            el.style.left = `${x - FW / 2}px`;
+            groundTransform(0);
+            return;
+          }
+
+          if (mode === 'watch') {
+            //stands by quietly, blinks, hops once in a while
+            if (t > nextAutoHop) {
+              nextAutoHop = t + 9000 + Math.random() * 6000;
+              jump();
+            }
+            x = Math.min(x, innerWidth - 60);
+            el.style.left = `${x - FW / 2}px`;
+            setFrame(ANIMS.idle[Math.floor(t / 320) % ANIMS.idle.length]);
+            groundTransform(0);
+            return;
+          }
+
+          if (dy !== 0) {
+            lastMoveAt = t;
+            const speed = mode === 'stroll' ? 0.22 : 0.38;
+            let nx = x + dy * speed * patrol;
+            const minX = 30;
+            const maxX = innerWidth - 46;
+            if (nx > maxX) {
+              nx = maxX - (nx - maxX);
+              patrol *= -1;
+            } else if (nx < minX) {
+              nx = minX + (minX - nx);
+              patrol *= -1;
+            }
+            facing = nx >= x ? 1 : -1;
+            acc += Math.abs(nx - x);
+            x = nx;
+
+            const running = mode === 'run' || (mode !== 'stroll' && Math.abs(dy) > 42);
+            const frames = running ? ANIMS.run : ANIMS.walk;
+            const step = running ? 13 : 16;
+            setFrame(frames[Math.floor(acc / step) % frames.length]);
+          } else if (t - lastMoveAt > 420) {
+            setFrame(ANIMS.idle[Math.floor(t / 320) % ANIMS.idle.length]);
+          }
+
+          el.style.left = `${x - FW / 2}px`;
+          groundTransform(0);
+        };
+
+        requestAnimationFrame(tick);
+      })();
     </script>
 
     <!-- Cloudflare Web Analytics -->
