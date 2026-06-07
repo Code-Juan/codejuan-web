@@ -1,0 +1,872 @@
+---
+import Base from '../layouts/Base.astro';
+
+// build tiers shown as table column headers
+const plans = [
+  {
+    name: 'Basic',
+    price: '$750',
+    description: 'Simple business presence',
+    scope: 'Up to 3 pages, 1 revision round. Extra pages: $150/page. ~1 week.',
+    featured: false,
+  },
+  {
+    name: 'Starter',
+    price: '$1,500',
+    description: 'Small businesses & startups',
+    scope: 'Up to 5 pages, 2 revision rounds. Extra pages: $150/page. 1-2 weeks.',
+    featured: false,
+  },
+  {
+    name: 'Professional',
+    price: '$3,500',
+    description: 'Growing businesses with content & SEO needs',
+    scope: 'Up to 8 pages, 3 revision rounds. Extra pages: $125/page. 2-3 weeks.',
+    featured: true,
+  },
+  {
+    name: 'Premium Commerce',
+    price: '$7,500',
+    description: 'Businesses ready to sell online',
+    scope: 'Up to 20 pages, 5 revision rounds. Extra pages: $125/page. 3-4 weeks.',
+    featured: false,
+  },
+  {
+    name: 'Custom / Web App',
+    price: '$10,000+',
+    description: 'Bespoke solutions',
+    scope: 'Paid discovery: $500-$1,000 (credited toward build). Scoped per project.',
+    featured: false,
+  },
+];
+
+// feature rows; cells are either 'yes', 'no', or a text string
+const rows = [
+  { label: 'Pages', cells: ['Up to 3', 'Up to 5', 'Up to 8', 'Up to 20', 'Custom'] },
+  { label: 'Mobile Responsive', cells: ['yes', 'yes', 'yes', 'yes', 'yes'] },
+  { label: 'Contact Form', cells: ['yes', 'yes', 'yes', 'yes', 'yes'] },
+  { label: 'SEO Setup', cells: ['Technical on-page', 'Technical on-page', 'Full SEO + local targeting', 'Full SEO + local targeting', 'Custom'] },
+  { label: 'SSL Certificate', cells: ['yes', 'yes', 'yes', 'yes', 'yes'] },
+  { label: 'Hosting Setup (1st year)', cells: ['yes', 'yes', 'yes', 'yes', 'yes'] },
+  { label: 'Google Analytics', cells: ['yes', 'yes', 'yes', 'yes', 'yes'] },
+  { label: 'Business Email Setup', cells: ['1 address', '1 address', '1 address', '1 address', 'Custom'] },
+  { label: 'Content Writing', cells: ['no', 'Structuring & polish (500 words/page)', 'SEO rewrite (800 words/page)', 'SEO rewrite (800 words/page)', 'Custom'] },
+  { label: 'Social Media', cells: ['no', 'Links integration', 'Full setup', 'Full setup', 'Custom'] },
+  { label: 'Google Reviews Widget', cells: ['no', 'yes', 'yes', 'yes', 'Custom'] },
+  { label: 'Click-to-Call / WhatsApp', cells: ['no', 'yes', 'yes', 'yes', 'Custom'] },
+  { label: 'Google Business Profile', cells: ['no', 'no', 'yes', 'yes', 'Custom'] },
+  { label: 'Blog/CMS', cells: ['no', 'no', 'yes', 'yes', 'Custom'] },
+  { label: 'Newsletter Signup', cells: ['no', 'no', 'yes', 'yes', 'Custom'] },
+  { label: 'Booking Integration', cells: ['no', 'no', 'yes', 'yes', 'Custom'] },
+  { label: 'Image Gallery', cells: ['no', 'no', 'yes', 'yes', 'Custom'] },
+  { label: 'Form Lead Dashboard', cells: ['no', 'no', 'yes', 'yes', 'Custom'] },
+  { label: 'E-commerce (Stripe)', cells: ['no', 'no', 'no', 'yes', 'Custom'] },
+  { label: 'Product Catalog', cells: ['no', 'no', 'no', 'Up to 50 products', 'Custom'] },
+  { label: 'Order Notifications', cells: ['no', 'no', 'no', 'yes', 'Custom'] },
+  { label: 'Accessibility (WCAG)', cells: ['no', 'no', 'Basic compliance', 'Basic compliance', 'Custom'] },
+  { label: 'Included Maintenance', cells: ['3mo Essential ($99/mo)', '3mo Growth ($149/mo)', '3mo Professional ($249/mo)', '3mo Premium ($499/mo)', 'Negotiated'] },
+  { label: 'Revisions', cells: ['1 round', '2 rounds', '3 rounds', '5 rounds', 'Per scope'] },
+  { label: 'Timeline', cells: ['~1 week', '1-2 weeks', '2-3 weeks', '3-4 weeks', 'Per scope'] },
+];
+
+// action-row button per plan
+const actions = [
+  { label: 'Get Started', primary: false },
+  { label: 'Get Started', primary: false },
+  { label: 'Get Started', primary: true },
+  { label: 'Get Started', primary: false },
+  { label: 'Book Discovery', primary: false },
+];
+
+const maintenance = [
+  {
+    name: 'Essential',
+    paired: 'Paired with: Basic builds',
+    price: '$99/month',
+    featured: false,
+    items: [
+      'Monthly security updates',
+      'Daily automated backups',
+      'Uptime monitoring',
+      '30 min of changes/month',
+      'Monthly analytics email',
+      'SSL renewal',
+      '2 business day response',
+    ],
+  },
+  {
+    name: 'Growth',
+    paired: 'Paired with: Starter builds',
+    price: '$149/month',
+    featured: false,
+    items: [
+      'Everything in Essential',
+      'Weekly security updates',
+      'Performance checks',
+      '1.5 hours of changes/month',
+      'Google Reviews monitoring',
+      'Content updates',
+      '1 business day response',
+    ],
+  },
+  {
+    name: 'Professional',
+    paired: 'Paired with: Professional builds',
+    price: '$249/month',
+    featured: true,
+    items: [
+      'Everything in Growth',
+      '3 hours of changes/month',
+      'SEO monitoring & rankings',
+      'Monthly analytics report',
+      'Form lead tracking',
+      'Same business day response',
+      'Quarterly strategy call (15 min)',
+    ],
+  },
+  {
+    name: 'Premium',
+    paired: 'Paired with: Premium Commerce builds',
+    price: '$499/month',
+    featured: false,
+    items: [
+      'Everything in Professional',
+      '5 hours of changes/month',
+      'Weekly analytics report',
+      'A/B testing',
+      'Competitor monitoring',
+      '4 business hour response',
+      'Quarterly strategy call (30 min)',
+      'After-hours urgent: $125/hr',
+    ],
+  },
+];
+
+const addons = [
+  { name: 'Logo Design', price: '$350', desc: '3 concepts, 2 revision rounds' },
+  { name: 'Copywriting (per page)', price: '$150', desc: 'Up to 800 words, SEO-optimized, 1 revision' },
+  { name: 'Analytics Dashboard', price: '$400', desc: 'Custom Google Analytics setup. Optional $99/mo reporting.' },
+  { name: 'Multilingual Setup', price: '$800/locale', desc: 'Additional language version, layout/i18n testing. Translation separate.' },
+  { name: 'Website Migration', price: '$300-$500', desc: '$300 for simple static. $500+ if CMS, email, or SEO redirects involved.' },
+  { name: 'Business Email (extra)', price: '$50/address', desc: 'Additional @domain email addresses beyond included setup' },
+  { name: 'Booking System', price: '$400', desc: 'Calendly or custom scheduling integration' },
+  { name: 'Google Ads Landing Page', price: '$350', desc: 'Dedicated conversion-optimized page for ad campaigns' },
+  { name: 'Video Background / Hero', price: '$200', desc: 'Professional video banner section' },
+  { name: 'Live Chat Widget', price: '$250', desc: 'WhatsApp or custom chat integration' },
+  { name: 'Menu / Catalog System', price: '$300', desc: 'Digital menu with categories, images, prices' },
+  { name: 'Paid Discovery Session', price: '$500-$1,000', desc: 'Required for Custom/Web App tier. Credited toward build.' },
+];
+---
+
+<Base
+  title="Web Development Pricing Plans - CodeJuan Web Services"
+  description="Transparent web development pricing. From $750 basic sites to full e-commerce stores. Every plan includes 3 months free maintenance and full ownership."
+  current="pricing"
+  ogTitle="Web Development Pricing Plans - CodeJuan Web Services"
+  ogDescription="Transparent pricing for every business size. Every plan includes 3 months free maintenance."
+>
+  <script slot="head" type="application/ld+json" is:inline>
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": "Professional Website Plan",
+      "brand": { "@type": "Brand", "name": "CodeJuan Web Services" },
+      "description": "Custom design, CMS, blog, advanced SEO, booking integration, 3 rounds of revisions, 3 months professional maintenance included.",
+      "url": "https://services.codejuan.com/pricing.html",
+      "offers": {
+        "@type": "Offer",
+        "price": "3500",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+  </script>
+
+  <!-- Page header -->
+  <section class="page-header">
+    <div class="container">
+      <span class="eyebrow">// pricing</span>
+      <h1 class="page-title">Web Development Pricing Plans</h1>
+      <p class="page-subtitle">Transparent pricing for every business size. Every plan includes 3 months of free maintenance.</p>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section how-it-works">
+    <div class="container">
+      <span class="eyebrow">// how it works</span>
+      <h2 class="section-title">How It Works</h2>
+      <div class="steps-grid">
+        <div class="step reveal">
+          <span class="step-number">1</span>
+          <h3>Discovery Call</h3>
+          <p>We discuss your goals, target audience, and requirements to recommend the perfect plan.</p>
+        </div>
+        <div class="step reveal">
+          <span class="step-number">2</span>
+          <h3>Design &amp; Development</h3>
+          <p>I create your website with your feedback incorporated throughout the process.</p>
+        </div>
+        <div class="step reveal">
+          <span class="step-number">3</span>
+          <h3>Launch &amp; Support</h3>
+          <p>Your site goes live with 3 months of free maintenance to keep everything running.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Pricing Comparison Table -->
+  <section class="section pricing-comparison" aria-labelledby="pricing-title">
+    <div class="container">
+      <span class="eyebrow">// compare plans</span>
+      <h2 id="pricing-title" class="section-title">Choose Your Perfect Plan</h2>
+      <p class="section-subtitle">All plans include free hosting setup, SSL certificate, mobile optimization, and full ownership of your domain, code, and hosting account.</p>
+
+      <div class="pricing-table-container">
+        <table class="pricing-table">
+          <caption>Side-by-side comparison of features across all build tiers.</caption>
+          <thead>
+            <tr>
+              <th class="feature-column" scope="col">Features</th>
+              {plans.map((plan) => (
+                <th class:list={['plan-column', { featured: plan.featured }]} scope="col">
+                  {plan.featured && <div class="plan-badge">Most Popular</div>}
+                  <div class="plan-header">
+                    <span class="plan-name">{plan.name}</span>
+                    <div class="plan-price">{plan.price}</div>
+                    <p class="plan-description">{plan.description}</p>
+                    <small class="scope-note">{plan.scope}</small>
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr class="feature-row">
+                <th class="feature-name" scope="row">{row.label}</th>
+                {row.cells.map((cell, i) => (
+                  <td class:list={['feature-cell', { featured: plans[i].featured }]}>
+                    {cell === 'yes' ? (
+                      <span class="cell-yes">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span class="sr-only">Included</span>
+                      </span>
+                    ) : cell === 'no' ? (
+                      <span class="cell-no">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="18" y1="6" x2="6" y2="18"></line>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        <span class="sr-only">Not included</span>
+                      </span>
+                    ) : (
+                      <span>{cell}</span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr class="action-row">
+              <td class="feature-name"></td>
+              {actions.map((action, i) => (
+                <td class:list={['action-cell', { featured: plans[i].featured }]}>
+                  <a href="/contact.html" class:list={['btn', action.primary ? 'btn-primary' : 'btn-secondary']}>{action.label}</a>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="table-note">
+        <em>E-commerce scope varies widely; final pricing depends on product count, integrations, and platform.</em>
+      </p>
+
+      <!-- Maintenance Plans -->
+      <div class="maintenance-section">
+        <h3 class="maintenance-title">Ongoing Maintenance Plans</h3>
+        <p class="maintenance-subtitle">Every build includes 3 free months of the matching tier. After month 3, continue at the monthly rate below.</p>
+        <div class="maintenance-grid">
+          {maintenance.map((plan) => (
+            <div class:list={['maintenance-card', 'reveal', { featured: plan.featured }]}>
+              <h4>{plan.name}</h4>
+              <div class="paired-with">{plan.paired}</div>
+              <div class="maintenance-price">{plan.price}</div>
+              <ul class="features-list">
+                {plan.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Add-ons -->
+      <div class="addons-section">
+        <h3 class="addons-title">Popular Add-ons</h3>
+        <div class="addons-grid">
+          {addons.map((addon) => (
+            <div class="addon-item reveal">
+              <h4>{addon.name}</h4>
+              <div class="addon-price">{addon.price}</div>
+              <p>{addon.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Payment Terms -->
+      <div class="payment-terms">
+        <h3>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+          Payment Terms
+        </h3>
+        <ul class="terms-list">
+          <li>50% non-refundable deposit to schedule the project</li>
+          <li>Remaining 50% due before launch</li>
+          <li>Invoices due within 15 days (Net 15). Work may pause if unpaid after 7 days past due and may delay launch.</li>
+          <li>Scope changes beyond the agreed plan billed at $95/hr or at published add-on rates, with written approval required.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section cta-section">
+    <div class="container cta-panel reveal">
+      <span class="eyebrow">$ start --today</span>
+      <h2 class="section-title">Ready to Get Started?</h2>
+      <p>Let's discuss your project and find the perfect plan for your business needs.</p>
+      <a href="/contact.html" class="btn btn-primary btn-large">Start Your Project</a>
+    </div>
+  </section>
+
+  <!-- Sticky CTA, revealed past scroll threshold -->
+  <div class="sticky-cta" id="sticky-cta" aria-hidden="true">
+    <div class="container sticky-cta-content">
+      <span>Ready to get started?</span>
+      <a href="/contact.html" class="btn btn-primary">Get a Quote</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* page header */
+  .page-header {
+    padding: 4rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse 60% 60% at 50% 0%, var(--accent-soft), transparent),
+      var(--bg);
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .page-subtitle {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-top: 1rem;
+    max-width: 620px;
+  }
+
+  /* steps */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .step:hover {
+    border-color: var(--border-strong);
+  }
+
+  .step-number {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--red);
+    font-size: 0.95rem;
+  }
+
+  .step h3 {
+    margin: 0.7rem 0 0.5rem;
+    font-size: 1.15rem;
+  }
+
+  .step p {
+    color: var(--text-muted);
+    font-size: 0.97rem;
+  }
+
+  /* comparison table */
+  .pricing-comparison .section-subtitle {
+    margin-bottom: 2.5rem;
+  }
+
+  .pricing-table-container {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .pricing-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+  }
+
+  .pricing-table caption {
+    text-align: left;
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pricing-table th,
+  .pricing-table td {
+    text-align: center;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .feature-column,
+  .feature-name {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface-2);
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  thead .feature-column {
+    vertical-align: bottom;
+  }
+
+  .plan-column {
+    position: relative;
+    background: var(--bg-raised);
+    min-width: 170px;
+  }
+
+  .plan-column.featured {
+    background: var(--accent-soft);
+    border-left: 1px solid var(--red);
+    border-right: 1px solid var(--red);
+  }
+
+  .plan-badge {
+    display: inline-block;
+    background: var(--red);
+    color: var(--soft-white);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 0.6rem;
+    white-space: nowrap;
+  }
+
+  .plan-name {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .plan-price {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 0.3rem;
+  }
+
+  .plan-description {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 0.35rem;
+  }
+
+  .scope-note {
+    display: block;
+    color: var(--text-faint);
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .feature-cell {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .feature-cell.featured {
+    background: var(--accent-soft);
+    border-left: 1px solid var(--red);
+    border-right: 1px solid var(--red);
+    color: var(--text);
+  }
+
+  .cell-yes {
+    display: inline-flex;
+    color: var(--ok);
+  }
+
+  .cell-no {
+    display: inline-flex;
+    color: var(--text-faint);
+  }
+
+  .action-row td {
+    border-bottom: none;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .action-cell.featured {
+    background: var(--accent-soft);
+    border-left: 1px solid var(--red);
+    border-right: 1px solid var(--red);
+    border-bottom: 1px solid var(--red);
+  }
+
+  .action-cell .btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.9rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .table-note {
+    text-align: center;
+    color: var(--text-faint);
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+
+  /* maintenance */
+  .maintenance-section {
+    margin-top: 4.5rem;
+  }
+
+  .maintenance-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+
+  .maintenance-subtitle {
+    color: var(--text-muted);
+    text-align: center;
+    max-width: 640px;
+    margin: 0.75rem auto 0;
+  }
+
+  .maintenance-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+  }
+
+  .maintenance-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem 1.5rem;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .maintenance-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-3px);
+  }
+
+  .maintenance-card.featured {
+    border-color: var(--red);
+  }
+
+  .maintenance-card h4 {
+    font-size: 1.1rem;
+  }
+
+  .paired-with {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    margin-top: 0.35rem;
+  }
+
+  .maintenance-price {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--red);
+    margin: 0.7rem 0 1.1rem;
+  }
+
+  /* shared check list, mirrors index.astro features-list */
+  .features-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .features-list li {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    padding-left: 1.4rem;
+    position: relative;
+  }
+
+  .features-list li::before {
+    content: '\2713';
+    position: absolute;
+    left: 0;
+    color: var(--ok);
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+
+  /* add-ons */
+  .addons-section {
+    margin-top: 4.5rem;
+  }
+
+  .addons-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+
+  .addons-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+  }
+
+  .addon-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .addon-item:hover {
+    border-color: var(--border-strong);
+  }
+
+  .addon-item h4 {
+    font-size: 1.02rem;
+  }
+
+  .addon-price {
+    font-family: var(--mono);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--red);
+    margin: 0.4rem 0 0.6rem;
+  }
+
+  .addon-item p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  /* payment terms */
+  .payment-terms {
+    margin-top: 4.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 2rem 2.25rem;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .payment-terms h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .payment-terms h3 svg {
+    color: var(--red);
+    flex-shrink: 0;
+  }
+
+  .terms-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-top: 1.25rem;
+  }
+
+  .terms-list li {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    padding-left: 1.6rem;
+    position: relative;
+  }
+
+  .terms-list li::before {
+    content: '\2713';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--ok);
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+
+  /* cta */
+  .cta-panel {
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3.5rem 2rem;
+    background:
+      radial-gradient(ellipse 50% 80% at 50% 0%, var(--accent-soft), transparent),
+      var(--surface);
+  }
+
+  .cta-panel p {
+    color: var(--text-muted);
+    margin: 0.9rem 0 1.75rem;
+  }
+
+  /* sticky cta bar */
+  .sticky-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    background: var(--bg-raised);
+    border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-pop);
+    transform: translateY(110%);
+    transition: transform 0.3s ease;
+  }
+
+  .sticky-cta.visible {
+    transform: translateY(0);
+  }
+
+  .sticky-cta-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+  }
+
+  .sticky-cta-content span {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-cta {
+      transition: none;
+    }
+  }
+
+  /* responsive */
+  @media (max-width: 1000px) {
+    .maintenance-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .addons-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 880px) {
+    .steps-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .maintenance-grid,
+    .addons-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sticky-cta-content {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+
+    .sticky-cta-content .btn {
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  // reveal the sticky cta once the visitor scrolls past the threshold
+  const bar = document.getElementById('sticky-cta');
+  if (bar) {
+    const threshold = 600;
+    const update = () => {
+      const past = window.scrollY > threshold;
+      bar.classList.toggle('visible', past);
+      bar.setAttribute('aria-hidden', String(!past));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>

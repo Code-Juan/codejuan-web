@@ -1,0 +1,280 @@
+---
+import Base from '../layouts/Base.astro';
+
+const projects = [
+  {
+    title: 'The Wooden Stone LLC',
+    image: '/images/woodenstone-home.jpg',
+    alt: 'The Wooden Stone LLC website homepage',
+    lines: [
+      ['Technology:', 'Node.js/Express, HTML5/CSS3, Email API'],
+      ['Features:', 'Professional contractor website, contact forms, project portfolio, SEO optimization'],
+      ['Backend:', 'Express server with security middleware, rate limiting, and email integration'],
+    ],
+    tags: ['Node.js', 'Express', 'Email API', 'SEO'],
+    href: 'https://woodenstonemi.com',
+  },
+  {
+    title: 'Judestone LLC',
+    image: '/images/judestone-home.jpg',
+    alt: 'Judestone LLC website homepage',
+    lines: [
+      ['Technology:', 'JavaScript, Node.js/Express, HTML5/CSS3'],
+      ['Features:', 'Premium quartz and sink product catalog, product filtering and search, bulk procurement for multifamily and large-scale projects'],
+      ['Built for:', 'A quartz surfaces supplier serving kitchen, bath, and commercial spaces'],
+    ],
+    tags: ['JavaScript', 'Node.js', 'Product Catalog', 'Search & Filtering'],
+    href: 'https://judestoneusa.com',
+  },
+  {
+    title: 'Project Stone',
+    image: null,
+    alt: null,
+    lines: [
+      ['Technology:', 'Flutter/Dart, Cross-Platform Development, Supabase Backend'],
+      ['Features:', 'Project management for contractors, customer database, phase tracking, reporting'],
+      ['Platforms:', 'Windows, Web, Mobile with SQLite local storage and cloud sync'],
+    ],
+    tags: ['Flutter', 'Dart', 'Cross-Platform', 'Supabase'],
+    href: null,
+  },
+];
+---
+
+<Base
+  title="Our Work - CodeJuan Web Services"
+  description="See our recent web development projects. From contractor websites to restaurant sites, we build custom solutions that drive results."
+  current="work"
+  ogTitle="Our Work - CodeJuan Web Services"
+  ogDescription="Recent web development projects that drive real business results."
+>
+  <!-- page header -->
+  <section class="page-header">
+    <div class="container">
+      <span class="eyebrow">// our work</span>
+      <h1 class="page-title">Our Work</h1>
+      <p class="page-subtitle">Real projects, real results for real businesses</p>
+    </div>
+  </section>
+
+  <!-- projects -->
+  <section class="section projects-showcase">
+    <div class="container">
+      <span class="eyebrow">// recent projects</span>
+      <h2 class="section-title">Recent Projects</h2>
+      <p class="section-subtitle">Each project is built to solve a specific business problem</p>
+
+      <div class="projects-grid">
+        {projects.map((p) => (
+          <article class="project-card reveal">
+            {p.image ? (
+              <div class="project-image">
+                <img src={p.image} alt={p.alt} loading="lazy" width="1280" height="800" />
+              </div>
+            ) : (
+              <div class="project-image">
+                <div class="project-placeholder" aria-hidden="true">
+                  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+                    <line x1="11" y1="18" x2="13" y2="18"></line>
+                  </svg>
+                </div>
+              </div>
+            )}
+            <div class="project-content">
+              <h3 class="project-title">{p.title}</h3>
+              <p class="project-description">
+                {p.lines.map(([label, text], i) => (
+                  <>
+                    {i > 0 && <br />}
+                    <strong>{label}</strong> {text}
+                  </>
+                ))}
+              </p>
+              <div class="project-tech">
+                {p.tags.map((t) => <span class="tech-tag">{t}</span>)}
+              </div>
+              {p.href && (
+                <div class="project-links">
+                  <a href={p.href} target="_blank" rel="noopener noreferrer" class="project-link">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                      <polyline points="15 3 21 3 21 9"></polyline>
+                      <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    Visit Live Site
+                  </a>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- cta -->
+  <section class="section cta-section">
+    <div class="container cta-panel reveal">
+      <span class="eyebrow">$ start --today</span>
+      <h2 class="section-title">Want Results Like These?</h2>
+      <p>Let's build a website that works as hard as you do.</p>
+      <a href="/contact.html" class="btn btn-primary btn-large">Get Your Free Quote</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* page header */
+  .page-header {
+    padding: 4rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 20%, var(--accent-soft), transparent),
+      var(--bg);
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+
+  .page-subtitle {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-top: 1rem;
+    max-width: 540px;
+  }
+
+  /* projects */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .project-card:hover {
+    border-color: var(--red);
+    transform: translateY(-3px);
+  }
+
+  .project-image {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .project-image img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .project-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    background: var(--surface-2);
+    color: var(--text-faint);
+  }
+
+  .project-content {
+    padding: 1.5rem 1.5rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .project-title {
+    font-size: 1.15rem;
+  }
+
+  .project-description {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0.75rem 0 1.1rem;
+    line-height: 1.7;
+  }
+
+  .project-description strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .tech-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.25rem 0.6rem;
+  }
+
+  .project-links {
+    margin-top: auto;
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--red);
+    text-decoration: none;
+  }
+
+  .project-link:hover {
+    color: var(--red-hover);
+  }
+
+  /* cta */
+  .cta-panel {
+    text-align: center;
+    background:
+      radial-gradient(ellipse 50% 80% at 50% 0%, var(--accent-soft), transparent),
+      var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3.5rem 2rem;
+  }
+
+  .cta-panel p {
+    color: var(--text-muted);
+    margin: 0.9rem 0 1.75rem;
+  }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .projects-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

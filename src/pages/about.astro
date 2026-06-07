@@ -1,0 +1,284 @@
+---
+import Base from '../layouts/Base.astro';
+
+const values = [
+  {
+    title: 'Speed',
+    body: 'Every site scores 90+ on Lighthouse. Fast loading means better SEO and happier visitors.',
+  },
+  {
+    title: 'Ownership',
+    body: 'You own everything - domain, code, hosting. No lock-in, ever.',
+  },
+  {
+    title: 'Communication',
+    body: 'You see progress at every step. No surprises, no radio silence.',
+  },
+  {
+    title: 'Transparency',
+    body: "Clear pricing with defined scope. You know exactly what you're getting.",
+  },
+];
+
+const process = [
+  {
+    title: 'Discovery',
+    body: "We start with a free call to understand your business, goals, and what you need. I'll recommend the right plan and give you a clear timeline.",
+  },
+  {
+    title: 'Design',
+    body: 'I create a mockup based on your brand and feedback. You approve the direction before any code is written.',
+  },
+  {
+    title: 'Build',
+    body: 'I develop your site with clean, performant code. You get regular updates and can provide feedback throughout.',
+  },
+  {
+    title: 'Launch',
+    body: 'After final review, your site goes live. Domain, hosting, SSL - everything is set up and ready. 3 months of free maintenance starts now.',
+  },
+  {
+    title: 'Grow',
+    body: 'With ongoing maintenance, I keep your site fast, secure, and up to date. Monthly reports show you how your site is performing.',
+  },
+];
+---
+
+<Base
+  title="About - CodeJuan Web Services"
+  description="Learn about CodeJuan Web Services. Professional web development for small businesses, built with care by Juan Contreras."
+  current="about"
+  ogTitle="About - CodeJuan Web Services"
+  ogDescription="Professional web development for small businesses, built with care."
+>
+  <!-- page header -->
+  <section class="page-header">
+    <div class="container">
+      <span class="eyebrow">// about</span>
+      <h1 class="page-title">About CodeJuan</h1>
+      <p class="page-subtitle">Building websites that work as hard as the businesses they represent</p>
+    </div>
+  </section>
+
+  <!-- story -->
+  <section class="section story">
+    <div class="container">
+      <h2 class="section-title">Hi, I'm Juan Contreras</h2>
+      <div class="story-body">
+        <p>
+          I'm a software developer who specializes in building websites for small businesses. My background in game
+          development and systems programming gives me a unique perspective - I care deeply about performance, clean
+          code, and building things that actually work.
+        </p>
+        <p>
+          I started CodeJuan Web Services because I saw too many small businesses getting overcharged for mediocre
+          websites, or stuck with template builders that all look the same. Every business is unique, and your website
+          should reflect that.
+        </p>
+        <p>
+          My approach is simple: understand your business, build something fast and beautiful, and make sure it actually
+          brings you customers. No bloated templates, no hidden fees, no confusing contracts. Just clean, professional
+          websites that get results.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- values -->
+  <section class="section values">
+    <div class="container">
+      <span class="eyebrow">// what I value</span>
+      <h2 class="section-title">What guides every project</h2>
+      <div class="values-grid">
+        {
+          values.map((v) => (
+            <div class="value-card reveal">
+              <h3>{v.title}</h3>
+              <p>{v.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- process -->
+  <section class="section process">
+    <div class="container">
+      <span class="eyebrow">// my process</span>
+      <h2 class="section-title">My Process</h2>
+      <p class="section-subtitle">A clear, structured approach to every project</p>
+      <div class="process-grid">
+        {
+          process.map((step, i) => (
+            <div class="step reveal">
+              <span class="step-number">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- cta -->
+  <section class="section cta-section">
+    <div class="container cta-panel reveal">
+      <span class="eyebrow">$ start --today</span>
+      <h2 class="section-title">Ready to Work Together?</h2>
+      <p>Let's discuss your project. Free consultation, no strings attached.</p>
+      <a href="/contact.html" class="btn btn-primary btn-large">Start the Conversation</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* page header */
+  .page-header {
+    padding: 4.5rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 20%, var(--accent-soft), transparent),
+      var(--bg);
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+
+  .page-subtitle {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-top: 1.25rem;
+    max-width: 560px;
+  }
+
+  /* story */
+  .story-body {
+    margin-top: 1.5rem;
+    max-width: 720px;
+  }
+
+  .story-body p {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  .story-body p + p {
+    margin-top: 1.25rem;
+  }
+
+  /* values */
+  .values {
+    background: var(--bg-raised);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .value-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .value-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-3px);
+  }
+
+  .value-card h3 {
+    font-size: 1.15rem;
+  }
+
+  .value-card p {
+    color: var(--text-muted);
+    font-size: 0.97rem;
+    margin-top: 0.5rem;
+  }
+
+  /* process */
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .step:hover {
+    border-color: var(--border-strong);
+  }
+
+  .step-number {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--red);
+    font-size: 0.95rem;
+  }
+
+  .step h3 {
+    margin: 0.7rem 0 0.5rem;
+    font-size: 1.15rem;
+  }
+
+  .step p {
+    color: var(--text-muted);
+    font-size: 0.97rem;
+  }
+
+  /* cta */
+  .cta-panel {
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3.5rem 2rem;
+    background:
+      radial-gradient(ellipse 50% 80% at 50% 0%, var(--accent-soft), transparent),
+      var(--surface);
+  }
+
+  .cta-panel p {
+    color: var(--text-muted);
+    margin: 0.9rem 0 1.75rem;
+  }
+
+  /* responsive */
+  @media (max-width: 1000px) {
+    .values-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 880px) {
+    .process-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .values-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
