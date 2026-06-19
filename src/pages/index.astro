@@ -81,7 +81,6 @@ const checks = {
           </div>
           <pre class="terminal-body"><code>{termLines.map((l) => <span class="t-line" set:html={l} />)}</code></pre>
         </div>
-        <img class="mascot" src="/images/mascot.png" alt="" width="613" height="560" loading="eager" />
       </div>
     </div>
   </section>
@@ -413,30 +412,6 @@ const checks = {
     }
   }
 
-  /* mascot overlaps the terminal's corner; gentle idle bob when animations are on */
-  .hero-visual {
-    position: relative;
-  }
-
-  .mascot {
-    position: absolute;
-    width: 235px;
-    height: auto;
-    right: -16px;
-    bottom: -52px;
-    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
-  }
-
-  :global([data-motion='full']) .mascot {
-    animation: bob 5s ease-in-out infinite;
-  }
-
-  @keyframes bob {
-    50% {
-      transform: translateY(-7px);
-    }
-  }
-
   /* steps */
   .steps-grid {
     display: grid;
@@ -665,12 +640,6 @@ const checks = {
     .hero-grid {
       grid-template-columns: 1fr;
       gap: 2.5rem;
-    }
-
-    .mascot {
-      width: 180px;
-      right: 0;
-      bottom: -40px;
     }
 
     .steps-grid {

@@ -162,7 +162,6 @@ const addons = [
   title="Web Development Pricing Plans - CodeJuan Web Services"
   description="Transparent web development pricing. From $750 basic sites to full e-commerce stores. Every plan includes 3 months free maintenance and full ownership."
   current="pricing"
-  mascot="climb"
   ogTitle="Web Development Pricing Plans - CodeJuan Web Services"
   ogDescription="Transparent pricing for every business size. Every plan includes 3 months free maintenance."
 >
@@ -795,11 +794,15 @@ const addons = [
     border-top: 1px solid var(--border);
     box-shadow: var(--shadow-pop);
     transform: translateY(110%);
-    transition: transform 0.3s ease;
+    /* visibility:hidden also pulls the inner link out of the tab order while collapsed
+       (it's aria-hidden), so keyboard users can't focus an off-screen control */
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s ease;
   }
 
   .sticky-cta.visible {
     transform: translateY(0);
+    visibility: visible;
   }
 
   .sticky-cta-content {

@@ -314,9 +314,9 @@ FRAMES.forEach((grid, f) => {
   });
 });
 
-fs.writeFileSync('public/images/mascot-sprites.png', PNG.sync.write(sheet));
+fs.writeFileSync('assets/mascot/mascot-sprites.png', PNG.sync.write(sheet));
 fs.writeFileSync(
-  'public/images/mascot-sprites.json',
+  'assets/mascot/mascot-sprites.json',
   JSON.stringify({ frameWidth: FW * SCALE, frameHeight: FH * SCALE, frames: FRAMES.length, anims: ANIMS }, null, 2)
 );
 console.log(`sheet: ${sheet.width}x${sheet.height}, ${FRAMES.length} frames`);
