@@ -51,6 +51,7 @@ const ogImage = new URL('/og-image.png', Astro.site);
     <!-- set theme + motion before paint; dark is the default, continuity with the old key -->
     <script is:inline>
       (function () {
+        document.documentElement.classList.add('js');
         var stored = null;
         try {
           stored = localStorage.getItem('services-theme');
